@@ -1,4 +1,4 @@
-import React, { memo, forwardRef, useState } from "react";
+import React, { memo, forwardRef, useEffect, useRef, useState } from "react";
 import { Warning, CaretDown } from "@phosphor-icons/react";
 import renderMarkdown from "@/utils/chat/markdown";
 import DOMPurify from "@/utils/chat/purify";
@@ -6,6 +6,7 @@ import { embedderSettings } from "@/main";
 import { v4 } from "uuid";
 import AnythingLLMIcon from "@/assets/anything-llm-icon.svg";
 import { formatDate } from "@/utils/date";
+import { attachFeedbackUI } from "@/feedback/attachFeedbackUI";
 
 const ThoughtBubble = ({ thought }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -45,9 +46,13 @@ const HistoricalMessage = forwardRef(
       error = false,
       errorMsg = null,
       sentAt,
+      previousUserMessage,
+      messageId,
     },
     ref
   ) => {
+    const feedbackContainerRef = useRef(null);
+    const detachRef = useRef(null);
     const textSize = !!embedderSettings.settings.textSize
       ? `allm-text-[${embedderSettings.settings.textSize}px]`
       : "allm-text-sm";
@@ -63,6 +68,37 @@ const HistoricalMessage = forwardRef(
     const responseContent = message
       ?.replace(/<think>[\s\S]*?<\/think>/g, "")
       .trim();
+
+    useEffect(() => {
+      if (role !== "assistant") return undefined;
+      if (!feedbackContainerRef.current) return undefined;
+
+      if (detachRef.current) {
+        detachRef.current();
+        detachRef.current = null;
+      }
+
+      if (error) {
+        return undefined;
+      }
+
+      const detach = attachFeedbackUI({
+        mount: feedbackContainerRef.current,
+        options: embedderSettings.options,
+        messageId: messageId || uuid,
+        assistantMessage: responseContent || message,
+        previousUserMessage,
+      });
+
+      detachRef.current = detach;
+
+      return () => {
+        if (detachRef.current) {
+          detachRef.current();
+          detachRef.current = null;
+        }
+      };
+    }, [role, error, responseContent, previousUserMessage, messageId, uuid, message]);
 
     return (
       <div className="allm-py-[5px]">
@@ -132,6 +168,8 @@ const HistoricalMessage = forwardRef(
             </div>
           </div>
         </div>
+
+        {role === "assistant" && !error && <div ref={feedbackContainerRef} />}
 
         {sentAt && (
           <div

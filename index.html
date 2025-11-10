@@ -7,11 +7,34 @@
 
   <body>
     <h1>This is an example testing page for embedded AnythingLLM.</h1>
-    <!--
-      <script data-embed-id="example-uuid" data-base-api-url='http://localhost:3001/api/embed' data-open-on-load="on"
-      src="/dist/anythingllm-chat-widget.js"> USE THIS SRC FOR DEVELOPMENT SO CHANGES APPEAR!
-      </script>
-    -->
+    <script src="/dist/anythingllm-chat-widget.js"></script>
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        const api = window.AnythingLLMEmbed;
+        if (!api?.createChatWidget) return;
+
+        api.createChatWidget({
+          embedId: "example-uuid",
+          baseApiUrl: "http://localhost:3001/api/embed",
+          openOnLoad: "on",
+          i18n: {
+            ...api.FEEDBACK_FA_IR,
+          },
+          typography: {
+            rtl: true,
+            useVazirmatnForRTL: true,
+            lineHeight: 1.8,
+          },
+          feedback: {
+            feedbackEnabled: true,
+            feedbackWebhookUrl: "http://localhost:3000/feedback",
+            feedbackRequireRating: false,
+            feedbackMaxLength: 500,
+            feedbackIncludeTranscript: true,
+          },
+        });
+      });
+    </script>
   </body>
 
 </html>

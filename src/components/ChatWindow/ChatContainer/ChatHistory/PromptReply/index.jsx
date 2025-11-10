@@ -1,9 +1,10 @@
-import { forwardRef, memo, useState } from "react";
+import { forwardRef, memo, useEffect, useRef, useState } from "react";
 import { Warning, CircleNotch, CaretDown } from "@phosphor-icons/react";
 import renderMarkdown from "@/utils/chat/markdown";
 import { embedderSettings } from "@/main";
 import AnythingLLMIcon from "@/assets/anything-llm-icon.svg";
 import { formatDate } from "@/utils/date";
+import { attachFeedbackUI } from "@/feedback/attachFeedbackUI";
 
 const ThinkingIndicator = ({ hasThought }) => {
   if (hasThought) {
@@ -48,7 +49,23 @@ const ThoughtBubble = ({ thought }) => {
 };
 
 const PromptReply = forwardRef(
-  ({ uuid, reply, pending, error, sources = [], sentAt }, ref) => {
+  (
+    {
+      uuid,
+      reply,
+      pending,
+      error,
+      sources = [],
+      sentAt,
+      userMessage,
+      previousUserMessage,
+      messageId,
+    },
+    ref
+  ) => {
+    const feedbackContainerRef = useRef(null);
+    const detachRef = useRef(null);
+
     if (!reply && sources.length === 0 && !pending && !error) return null;
     if (error) console.error(`ANYTHING_LLM_CHAT_WIDGET_ERROR: ${error}`);
 
@@ -79,6 +96,36 @@ const PromptReply = forwardRef(
       .replace(/<think>.*$/g, "") // Remove any incomplete think blocks at the end
       .replace(/<\/?think>/g, "") // Remove any stray think tags
       .trim();
+
+    useEffect(() => {
+      if (!feedbackContainerRef.current) return undefined;
+
+      if (detachRef.current) {
+        detachRef.current();
+        detachRef.current = null;
+      }
+
+      if (pending || error || !responseContent) {
+        return undefined;
+      }
+
+      const detach = attachFeedbackUI({
+        mount: feedbackContainerRef.current,
+        options: embedderSettings.options,
+        messageId: messageId || uuid,
+        assistantMessage: responseContent,
+        previousUserMessage: previousUserMessage || userMessage,
+      });
+
+      detachRef.current = detach;
+
+      return () => {
+        if (detachRef.current) {
+          detachRef.current();
+          detachRef.current = null;
+        }
+      };
+    }, [pending, error, responseContent, messageId, previousUserMessage, userMessage, uuid]);
 
     if (isThinking) {
       return (
@@ -173,6 +220,7 @@ const PromptReply = forwardRef(
             </div>
           </div>
         </div>
+        <div ref={feedbackContainerRef} />
         {sentAt && (
           <div className="allm-text-[10px] allm-text-gray-400 allm-ml-[54px] allm-mr-6 allm-mt-2 allm-text-left allm-font-sans">
             {formatDate(sentAt)}
