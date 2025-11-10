@@ -122,3 +122,93 @@ _work in progress_
 ### `<iframe>` Customization Options
 
 _work in progress_
+
+## Feedback UI + RTL + Persian Font (Vazirmatn)
+
+The widget now exposes a programmatic initialization helper, `createChatWidget(options)`, that lets you combine the existing script-tag attributes with richer configuration. The helper is attached to `window.AnythingLLMEmbed` when the bundle loads and returns a small event emitter `{ on, off, emit }`.
+
+```html
+<script src="/dist/anythingllm-chat-widget.js"></script>
+<script>
+  window.AnythingLLMEmbed.createChatWidget({
+    embedId: "your-embed-id",
+    baseApiUrl: "https://your-instance/api/embed",
+    openOnLoad: "on",
+    // Optional text overrides for the feedback UI
+    i18n: {
+      ...window.AnythingLLMEmbed.FEEDBACK_FA_IR,
+    },
+    typography: {
+      rtl: true,
+      useVazirmatnForRTL: true,
+      lineHeight: 1.8,
+    },
+    feedback: {
+      feedbackEnabled: true,
+      feedbackWebhookUrl: "https://your-app.example/feedback",
+      feedbackRequireRating: false,
+      feedbackMaxLength: 500,
+      feedbackIncludeTranscript: true,
+    },
+  });
+</script>
+```
+
+### Feedback options
+
+```ts
+feedback?: {
+  feedbackEnabled?: boolean;           // default true
+  feedbackWebhookUrl?: string;         // required when enabled
+  feedbackRequireRating?: boolean;     // default false
+  feedbackMaxLength?: number;          // default 500
+  feedbackIncludeTranscript?: boolean; // default true
+};
+```
+
+When feedback is enabled a "📝 Feedback" button appears below each assistant message. Submissions POST JSON to the supplied webhook with:
+
+```ts
+{
+  rating?: 'up' | 'down' | '';
+  comment?: string;
+  messageId?: string;
+  previousUserMessage?: string;
+  assistantMessage?: string;
+  workspaceId?: string;
+  userId?: string;
+  sentAt: string; // ISO timestamp
+  widgetVersion: string;
+}
+```
+
+A simple 3 second throttle prevents accidental double submissions. Success and error states fire `feedback:submitted` and `feedback:error` events through the returned widget API.
+
+### Typography and RTL
+
+```ts
+typography?: {
+  rtl?: boolean;               // default false
+  useVazirmatnForRTL?: boolean;// default true
+  fontFamily?: string;         // optional custom family
+  lineHeight?: number;         // default 1.6 (1.8 when rtl)
+};
+```
+
+Setting `rtl: true` switches the widget direction to RTL, applies a 1.8 line height (unless overridden), and, by default, loads the [Vazirmatn](https://fonts.google.com/specimen/Vazirmatn) font from Google Fonts. Provide `fontFamily` to point at a self-hosted font stack instead.
+
+### Feedback localisation helpers
+
+`window.AnythingLLMEmbed.FEEDBACK_I18N` exposes the default English copy, and `window.AnythingLLMEmbed.FEEDBACK_FA_IR` contains a ready-to-use Persian translation. Pass a partial dictionary to `options.i18n` to override only the keys you need:
+
+```js
+window.AnythingLLMEmbed.createChatWidget({
+  // ...
+  i18n: {
+    leaveFeedback: "ثبت بازخورد",
+    // ...other overrides
+  },
+});
+```
+
+The textarea placeholder uses `feedbackPlaceholder`, and status messages for sending, success, throttling, and validation all respect your overrides.

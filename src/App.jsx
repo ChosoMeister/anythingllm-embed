@@ -7,11 +7,22 @@ import ChatWindow from "./components/ChatWindow";
 import { useEffect } from "react";
 import { I18nextProvider } from "react-i18next";
 import i18next from "@/i18n";
+import { embedderSettings } from "./main";
 
 export default function App() {
   const { isChatOpen, toggleOpenChat } = useOpenChat();
   const embedSettings = useGetScriptAttributes();
   const sessionId = useSessionId();
+  const typographyOptions = embedderSettings.options?.typography || {};
+
+  const baseFontFamily =
+    typographyOptions.fontFamily ||
+    (typographyOptions.rtl && typographyOptions.useVazirmatnForRTL !== false
+      ? 'Vazirmatn, "Noto Naskh Arabic", "IRANSans", Tahoma, Arial, sans-serif'
+      : 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif');
+
+  const lineHeight =
+    typographyOptions.lineHeight ?? (typographyOptions.rtl ? 1.8 : 1.6);
 
   useEffect(() => {
     if (embedSettings.openOnLoad === "on") {
@@ -31,44 +42,56 @@ export default function App() {
   const position = embedSettings.position || "bottom-right";
   const windowWidth = embedSettings.windowWidth ?? "400px";
   const windowHeight = embedSettings.windowHeight ?? "700px";
+  const direction = typographyOptions.rtl ? "rtl" : "ltr";
+
+  const rootStyle = {
+    "--allm-font": baseFontFamily,
+    "--allm-line-height": lineHeight,
+    fontFamily: baseFontFamily,
+    lineHeight,
+  };
 
   return (
     <I18nextProvider i18n={i18next}>
       <Head />
-      <div
-        id="anything-llm-embed-chat-container"
-        className={`allm-fixed allm-inset-0 allm-z-50 ${isChatOpen ? "allm-block" : "allm-hidden"}`}
-      >
+      <div className="allm-root" dir={direction} style={rootStyle}>
         <div
-          style={{
-            maxWidth: windowWidth,
-            maxHeight: windowHeight,
-            height: "100%",
-          }}
-          className={`allm-h-full allm-w-full allm-bg-white allm-fixed allm-bottom-0 allm-right-0 allm-mb-4 allm-md:mr-4 allm-rounded-2xl allm-border allm-border-gray-300 allm-shadow-[0_4px_14px_rgba(0,0,0,0.25)] allm-flex allm-flex-col ${positionClasses[position]}`}
-          id="anything-llm-chat"
+          id="anything-llm-embed-chat-container"
+          className={`allm-fixed allm-inset-0 allm-z-50 ${
+            isChatOpen ? "allm-block" : "allm-hidden"
+          }`}
         >
-          {isChatOpen && (
-            <ChatWindow
-              closeChat={() => toggleOpenChat(false)}
+          <div
+            style={{
+              maxWidth: windowWidth,
+              maxHeight: windowHeight,
+              height: "100%",
+            }}
+            className={`allm-h-full allm-w-full allm-bg-white allm-fixed allm-bottom-0 allm-right-0 allm-mb-4 allm-md:mr-4 allm-rounded-2xl allm-border allm-border-gray-300 allm-shadow-[0_4px_14px_rgba(0,0,0,0.25)] allm-flex allm-flex-col ${positionClasses[position]}`}
+            id="anything-llm-chat"
+          >
+            {isChatOpen && (
+              <ChatWindow
+                closeChat={() => toggleOpenChat(false)}
+                settings={embedSettings}
+                sessionId={sessionId}
+              />
+            )}
+          </div>
+        </div>
+        {!isChatOpen && (
+          <div
+            id="anything-llm-embed-chat-button-container"
+            className={`allm-fixed allm-bottom-0 ${positionClasses[position]} allm-mb-4 allm-z-50`}
+          >
+            <OpenButton
               settings={embedSettings}
-              sessionId={sessionId}
+              isOpen={isChatOpen}
+              toggleOpen={() => toggleOpenChat(true)}
             />
-          )}
-        </div>
+          </div>
+        )}
       </div>
-      {!isChatOpen && (
-        <div
-          id="anything-llm-embed-chat-button-container"
-          className={`allm-fixed allm-bottom-0 ${positionClasses[position]} allm-mb-4 allm-z-50`}
-        >
-          <OpenButton
-            settings={embedSettings}
-            isOpen={isChatOpen}
-            toggleOpen={() => toggleOpenChat(true)}
-          />
-        </div>
-      )}
     </I18nextProvider>
   );
 }

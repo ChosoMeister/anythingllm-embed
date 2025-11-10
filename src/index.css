@@ -30,3 +30,107 @@
     opacity: 100%;
   }
 }
+
+.allm-root {
+  font-family: var(--allm-font, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+  line-height: var(--allm-line-height, 1.6);
+}
+
+.allm-root[dir="rtl"] {
+  direction: rtl;
+}
+
+.allm-root .allm-font-sans {
+  font-family: inherit !important;
+}
+
+.allm-root .allm-feedback {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.allm-root .allm-feedback__btn {
+  background: transparent;
+  border: 1px solid currentColor;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.allm-root .allm-feedback__panel {
+  margin-top: 0.5rem;
+  border: 1px solid #ddd;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: #fff;
+}
+
+.allm-root .allm-feedback__row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  align-items: center;
+}
+
+.allm-root .allm-feedback__rating {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.allm-root .allm-feedback__text {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  font-family: inherit;
+}
+
+.allm-root .allm-feedback__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.allm-root .allm-feedback__submit,
+.allm-root .allm-feedback__cancel {
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ccc;
+  background: #f8f8f8;
+  cursor: pointer;
+}
+
+.allm-root .allm-feedback__submit:disabled,
+.allm-root .allm-feedback__cancel:disabled,
+.allm-root .allm-feedback__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.allm-root .allm-feedback__status {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.allm-root .allm-feedback__status[data-state="error"] {
+  color: #b91c1c;
+}
+
+.allm-root .allm-feedback__status[data-state="success"] {
+  color: #15803d;
+}
+
+.allm-root[dir="rtl"] .allm-feedback__row {
+  flex-direction: row-reverse;
+}
+
+.allm-root[dir="rtl"] .allm-feedback__actions {
+  flex-direction: row-reverse;
+}

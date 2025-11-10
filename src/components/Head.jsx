@@ -1,5 +1,13 @@
 import { embedderSettings } from "@/main";
 
+const shouldLoadVazirmatn =
+  embedderSettings.options?.typography?.rtl &&
+  embedderSettings.options?.typography?.useVazirmatnForRTL !== false;
+
+const fontImportCss = shouldLoadVazirmatn
+  ? '@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap");'
+  : "";
+
 const hljsCss = `
 pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5px}/*!
   Theme: GitHub Dark Dimmed
@@ -123,6 +131,7 @@ const customCss = `
 export default function Head() {
   return (
     <head>
+      {shouldLoadVazirmatn && <style>{fontImportCss}</style>}
       <style>{hljsCss}</style>
       <style>{customCss}</style>
       <link rel="stylesheet" href={embedderSettings.stylesSrc} />

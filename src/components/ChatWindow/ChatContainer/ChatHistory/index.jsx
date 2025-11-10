@@ -71,10 +71,26 @@ export default function ChatHistory({ settings = {}, history = [] }) {
           const isLastBotReply =
             index === history.length - 1 && props.role === "assistant";
 
+          const previousUserMessage = (() => {
+            for (let i = index - 1; i >= 0; i -= 1) {
+              const candidate = history[i];
+              if (candidate?.role === "user" && candidate?.content) {
+                return candidate.content;
+              }
+              if (candidate?.userMessage) {
+                return candidate.userMessage;
+              }
+            }
+            return props.userMessage;
+          })();
+
+          const messageId =
+            props.uuid || props.chatId || props.id || `assistant-${index}`;
+
           if (isLastBotReply && props.animate) {
             return (
               <PromptReply
-                key={props.uuid}
+                key={props.uuid || index}
                 ref={isLastMessage ? replyRef : null}
                 uuid={props.uuid}
                 reply={props.content}
@@ -82,6 +98,9 @@ export default function ChatHistory({ settings = {}, history = [] }) {
                 sources={props.sources}
                 error={props.error}
                 closed={props.closed}
+                userMessage={props.userMessage}
+                previousUserMessage={previousUserMessage}
+                messageId={messageId}
               />
             );
           }
@@ -98,6 +117,8 @@ export default function ChatHistory({ settings = {}, history = [] }) {
               feedbackScore={props.feedbackScore}
               error={props.error}
               errorMsg={props.errorMsg}
+              previousUserMessage={previousUserMessage}
+              messageId={messageId}
             />
           );
         })}
